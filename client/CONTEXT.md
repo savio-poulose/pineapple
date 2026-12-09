@@ -1,0 +1,50 @@
+# Pineapple — Client Context
+
+## Project Overview
+- **Application Name:** Pineapple
+- **Concept:** A fun, meme-inspired student learning community web app with two core experiences: **Pendings** (the graveyard of unanswered questions and postponed topics) and **Learn** (picking up your sword to conquer knowledge gaps).
+- **Workspace Scope:** Frontend work lives in `client/`. Do not modify `server/` unless explicitly requested.
+
+## Tech Stack (`client/`)
+- **Framework:** React `^19.3.1`
+- **Build Tool:** Vite `^8.4.0` (`@vitejs/plugin-react`)
+- **Styling:** Tailwind CSS v4 (`tailwindcss` + `@tailwindcss/vite`), configured in `vite.config.js` and imported in `src/index.css`
+- **Linting:** `oxlint` (`npm run lint`)
+- **Fonts:** `Bricolage Grotesque` (display), `Space Grotesk` (sans), `JetBrains Mono` (mono) loaded in `index.html`
+
+## Current Implementation State
+The homepage (`/`), Learn Domains page (`/learn`), Domain Papers page (`/learn/:slug`), Paper Modules page (`/learn/:slug/:paperSlug`), and Module Topics Library page (`/learn/:slug/:paperSlug/:moduleSlug`) are implemented with no extra navbars, stats, search bars, or auth:
+1. **Pineapple Heading** (`src/components/PineappleHeader.jsx`) — centered top title with an inline pineapple mascot mark (clickable to return home from inner pages).
+2. **Pendings Block** (`src/components/PortalCard.jsx` + `src/components/CemeteryArtwork.jsx`) — dark midnight cemetery scene (`#121629` card, `#0b0e1a` sky, moonlit tombstones with student-meme epitaphs like `R.I.P. SLEEP`, `R.I.P. RECURSION`, `404 ANSWER`, floating `?` ghosts, `"Where unanswered questions rest."`). Clicking currently shows a placeholder status toast.
+3. **Learn Block** (`src/components/PortalCard.jsx` + `src/components/WarriorArtwork.jsx`) — bold amber/comic-poster knight scene (`#ffb703` card, `#fff7db` sunburst sky, knight with pineapple-leaf plume standing on stacked textbooks raising a broadsword, `"Pick up your sword. Learn something."`). Clicking navigates to `/learn`.
+4. **Learn Domains Page (`/learn`)** (`src/components/LearnDomainsPage.jsx`, `src/components/DomainCard.jsx`, `src/api/domains.js`) — fetches active domains from `GET /api/v1/domains` (proxied via `vite.config.js` to `http://localhost:5000` in dev) and renders data-driven `DomainCard` items (`PortalCard` with `variant="poster"`, `aspect-[4/3]`, `w-[190px] sm:w-[210px]`) using `name`, `slug`, `description`, `tags`, and `color` directly from MongoDB. Clicking a domain navigates to `/learn/:slug`.
+5. **Papers Page (`/learn/:slug`)** (`src/components/PapersPage.jsx`, `src/components/PaperCard.jsx`) — fetches `GET /api/v1/domains/:slug` and renders clickable `PaperCard` items (`Paper 1`–`Paper 4` for `mern`). Clicking a paper navigates to `/learn/:slug/:paperSlug`.
+6. **Modules Page (`/learn/:slug/:paperSlug`)** (`src/components/ModulesPage.jsx`, `src/components/ModuleCard.jsx`) — renders the selected paper's embedded modules from MongoDB (`JS` and `JS Advanced` for `Paper 1`; `MongoDB` and `Node.js & Express` for `Paper 2`; `Paper 3`–`Paper 4` currently empty). Clicking a module navigates to `/learn/:slug/:paperSlug/:moduleSlug`.
+7. **Module Topics Library Page (`/learn/:slug/:paperSlug/:moduleSlug`)** (`src/components/TopicLibraryPage.jsx`, `src/api/topics.js`) — uses the same warm Pineapple neo-brutalist theme (`#f6f1e7` dot-grid canvas, `PineappleHeader`, `#161513` thick borders/offset shadows, `#ffb703` & `#fffbeb` cards) backed by the `topics` MongoDB collection (`GET /api/v1/topics/:domainSlug/:paperSlug/:moduleSlug`), displaying the module heading, Resources (`roadmap.sh`, etc.), YouTube videos, and collapsible `▶` Commonly Asked Questions (`js`: 37, `js-advanced`: 27, `mongodb`: 22, `nodejs-and-express`: 39).
+
+Navigation across `/`, `/learn`, `/learn/:slug`, `/learn/:slug/:paperSlug`, and `/learn/:slug/:paperSlug/:moduleSlug` is handled in `src/App.jsx` via `window.history.pushState` and `popstate`.
+
+## Key Files
+- `client/index.html` — Page title (`Pineapple`), `/pineapple-favicon.svg` favicon (matching the header mascot), Google Fonts
+- `client/vite.config.js` — Vite React + Tailwind CSS v4 plugins
+- `client/src/index.css` — Tailwind v4 import, theme font tokens, and custom keyframe animations (`float-spirit`, `drift-mist`, `hero-bob`, `cape-flutter`, `ray-pulse`) with `prefers-reduced-motion` support
+- `client/src/App.jsx` — Lightweight URL routing (`/`, `/learn`), homepage layout, and status toast
+- `client/src/components/PineappleHeader.jsx` — Centered `Pineapple` heading
+- `client/src/components/PortalCard.jsx` — Reusable clickable block component
+- `client/src/components/CemeteryArtwork.jsx` — Custom SVG graveyard illustration
+- `client/src/components/WarriorArtwork.jsx` — Custom SVG knight/warrior illustration
+- `client/src/components/LearnDomainsPage.jsx` — Domains view (`/learn`) backed by `/api/v1/domains`
+- `client/src/components/DomainCard.jsx` — Data-driven domain card & dynamic SVG artwork rendered from MongoDB domain fields (`name`, `slug`, `description`, `tags`, `color`)
+- `client/src/components/PapersPage.jsx` — Domain papers view (`/learn/:slug`) backed by `/api/v1/domains/:slug`
+- `client/src/components/PaperCard.jsx` — Clickable paper card matching the compact landscape `PortalCard` shape
+- `client/src/components/ModulesPage.jsx` — Paper modules view (`/learn/:slug/:paperSlug`)
+- `client/src/components/ModuleCard.jsx` — Clickable module card displaying a paper's modules from MongoDB
+- `client/src/components/TopicLibraryPage.jsx` — Warm Pineapple-themed module library page (`/learn/:slug/:paperSlug/:moduleSlug`)
+- `client/src/api/domains.js` — Fetch helpers for `/api/v1/domains` and `/api/v1/domains/:slug`
+- `client/src/api/topics.js` — Fetch helper for `/api/v1/topics/:domainSlug/:paperSlug/:moduleSlug`
+
+## Where to Start Next
+1. **More Domains & Domain Detail Route:** Add more entries (like Cybersecurity) to `DOMAINS` in `LearnDomainsPage.jsx` and build the `/learn/mern` topics/quests page.
+2. **Pendings Page:** Build the `/pendings` graveyard/tombstone feed of unanswered student questions.
+3. **Router Upgrade (optional):** Swap the lightweight `pushState` helper in `App.jsx` for `react-router-dom` if nested routes grow.
+4. **Backend Integration:** Connect to `server/` APIs once routes and UI flows are ready.

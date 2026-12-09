@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: #f6f1e7;
+    color: #161513;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+@keyframes float-spirit {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(-2deg);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translateY(-10px) rotate(3deg);
+    opacity: 1;
+  }
+}
+
+@keyframes float-spirit-delayed {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(2deg);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateY(-12px) rotate(-3deg);
+    opacity: 0.92;
+  }
+}
+
+@keyframes drift-mist {
+  0%,
+  100% {
+    transform: translateX(-8px);
+  }
+  50% {
+    transform: translateX(8px);
+  }
+}
+
+@keyframes hero-bob {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes cape-flutter {
+  0%,
+  100% {
+    transform: skewX(0deg) scaleX(1);
+  }
+  50% {
+    transform: skewX(-4deg) scaleX(1.04);
+  }
+}
+
+@keyframes ray-pulse {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.04) rotate(2deg);
+    opacity: 1;
+  }
+}
+
+.animate-float-spirit {
+  animation: float-spirit 4.2s ease-in-out infinite;
+}
+
+.animate-float-spirit-delayed {
+  animation: float-spirit-delayed 5.1s ease-in-out infinite 0.8s;
+}
+
+.animate-drift-mist {
+  animation: drift-mist 7s ease-in-out infinite;
+}
+
+.animate-hero-bob {
+  animation: hero-bob 3.6s ease-in-out infinite;
+}
+
+.animate-cape-flutter {
+  animation: cape-flutter 2.8s ease-in-out infinite;
+  transform-origin: 50% 45%;
+}
+
+.animate-ray-pulse {
+  animation: ray-pulse 5.5s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-spirit,
+  .animate-float-spirit-delayed,
+  .animate-drift-mist,
+  .animate-hero-bob,
+  .animate-cape-flutter,
+  .animate-ray-pulse {
+    animation: none;
+  }
+}
