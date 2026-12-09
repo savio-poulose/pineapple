@@ -79,7 +79,7 @@ export function PapersPage({
           {[1, 2, 3, 4].map((item) => (
             <div
               key={item}
-              className="aspect-[4/3] w-[calc(50%-0.5rem)] min-w-[148px] max-w-[210px] animate-pulse rounded-2xl border-[3px] border-[#161513] bg-[#fef3c7] p-2 shadow-[4px_4px_0px_#161513] sm:w-[210px] sm:p-2.5 sm:shadow-[5px_5px_0px_#161513]"
+              className="aspect-[4/3] w-[calc(50%-0.5rem)] min-w-[152px] max-w-[270px] animate-pulse rounded-2xl border-[3px] border-[#161513] bg-[#fef3c7] p-2.5 shadow-[4px_4px_0px_#161513] sm:w-[255px] sm:p-3 sm:shadow-[6px_6px_0px_#161513] md:w-[272px] md:p-3.5"
             />
           ))}
         </section>
