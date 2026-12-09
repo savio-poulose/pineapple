@@ -3,6 +3,18 @@ import { connectDatabase } from '../config/db.js'
 import { env } from '../config/env.js'
 import { Domain } from '../models/Domain.js'
 
+function createNumberedModules(start, end) {
+  const modules = []
+  for (let num = start; num <= end; num += 1) {
+    modules.push({
+      name: `Module ${num}`,
+      slug: `module-${num}`,
+      order: num,
+    })
+  }
+  return modules
+}
+
 const INITIAL_DOMAINS = [
   {
     name: 'MERN',
@@ -29,21 +41,7 @@ const INITIAL_DOMAINS = [
           },
         ],
         pendingModules: [
-          {
-            name: 'Module 1',
-            slug: 'module-1',
-            order: 1,
-          },
-          {
-            name: 'Module 2',
-            slug: 'module-2',
-            order: 2,
-          },
-          {
-            name: 'Module 3',
-            slug: 'module-3',
-            order: 3,
-          },
+          ...createNumberedModules(1, 3),
           {
             name: 'Paper Exam',
             slug: 'paper-exam',
@@ -77,18 +75,21 @@ const INITIAL_DOMAINS = [
             order: 4,
           },
         ],
+        pendingModules: createNumberedModules(4, 7),
       },
       {
         name: 'Paper 3',
         slug: 'paper-3',
         order: 3,
         modules: [],
+        pendingModules: createNumberedModules(8, 12),
       },
       {
         name: 'Paper 4',
         slug: 'paper-4',
         order: 4,
         modules: [],
+        pendingModules: createNumberedModules(13, 14),
       },
     ],
   },
