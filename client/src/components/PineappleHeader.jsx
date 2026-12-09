@@ -74,7 +74,7 @@ export function PineappleHeader({ onHomeClick }) {
         />
       </svg>
 
-      <h1 className="font-[var(--font-display)] text-4xl font-extrabold tracking-tight text-[#161513] sm:text-5xl md:text-6xl">
+      <h1 className="font-[var(--font-display)] text-3xl font-extrabold tracking-tight text-[#161513] sm:text-5xl md:text-6xl">
         Pineapple
       </h1>
     </div>

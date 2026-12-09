@@ -6,12 +6,16 @@ import { jsAdvancedLibrary } from './data/jsAdvancedTopics.js'
 import { jsLibrary } from './data/jsTopics.js'
 import { mongodbLibrary } from './data/mongodbTopics.js'
 import { nodeExpressLibrary } from './data/nodeExpressTopics.js'
+import { reactAdvancedLibrary } from './data/reactAdvancedTopics.js'
+import { reactLibrary } from './data/reactTopics.js'
 
 const TOPIC_LIBRARIES = [
   jsLibrary,
   jsAdvancedLibrary,
   mongodbLibrary,
   nodeExpressLibrary,
+  reactLibrary,
+  reactAdvancedLibrary,
 ]
 
 async function seedTopics() {

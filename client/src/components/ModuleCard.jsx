@@ -45,8 +45,9 @@ const MODULE_PALETTES = [
 
 function ModuleArtwork({ mod, index, palette }) {
   const gradientId = `module-sky-${(mod.slug || index).toString().replace(/[^a-z0-9_-]/gi, '-')}`
-  const shortCode = (mod.name || 'MOD').slice(0, 8).toUpperCase()
-  const codeFontSize = shortCode.length > 6 ? 26 : 34
+  const shortCode = (mod.name || 'MOD').trim().slice(0, 10).toUpperCase()
+  const codeFontSize =
+    shortCode.length > 8 ? 22 : shortCode.length > 6 ? 26 : 34
   const orderLabel = `M${mod.order || index + 1}`
 
   return (

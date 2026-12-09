@@ -122,9 +122,10 @@ function PaperArtwork({ paper, index, palette }) {
 /**
  * Clickable paper card matching the compact landscape Pineapple card shape.
  */
-export function PaperCard({ paper, index, onClick }) {
+export function PaperCard({ paper, index, onClick, modulesKey = 'modules' }) {
   const palette = PAPER_PALETTES[index % PAPER_PALETTES.length]
-  const moduleCount = Array.isArray(paper.modules) ? paper.modules.length : 0
+  const moduleList = Array.isArray(paper[modulesKey]) ? paper[modulesKey] : []
+  const moduleCount = moduleList.length
   const caption =
     paper.description ||
     `${moduleCount} ${moduleCount === 1 ? 'module' : 'modules'}`

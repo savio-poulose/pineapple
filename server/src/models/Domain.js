@@ -55,6 +55,18 @@ const moduleSchema = new mongoose.Schema({
   },
 })
 
+function createUniqueModuleArrayField(label) {
+  return {
+    type: [moduleSchema],
+    default: [],
+    validate: {
+      validator: (items) => findDuplicateSlug(items) === null,
+      message: ({ value }) =>
+        `Duplicate ${label} slug "${findDuplicateSlug(value)}" within paper.`,
+    },
+  }
+}
+
 const paperSchema = new mongoose.Schema({
   name: {
     type: String,
@@ -88,15 +100,8 @@ const paperSchema = new mongoose.Schema({
       message: 'Paper order must be an integer.',
     },
   },
-  modules: {
-    type: [moduleSchema],
-    default: [],
-    validate: {
-      validator: (modules) => findDuplicateSlug(modules) === null,
-      message: ({ value }) =>
-        `Duplicate module slug "${findDuplicateSlug(value)}" within paper.`,
-    },
-  },
+  modules: createUniqueModuleArrayField('module'),
+  pendingModules: createUniqueModuleArrayField('pending module'),
 })
 
 const domainSchema = new mongoose.Schema(

@@ -61,6 +61,7 @@ export async function getDomainBySlug(req, res, next) {
     const sortedPapers = sortByOrder(domain.papers).map((paper) => ({
       ...paper,
       modules: sortByOrder(paper.modules),
+      pendingModules: sortByOrder(paper.pendingModules),
     }))
 
     return res.status(200).json({

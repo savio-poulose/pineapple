@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react'
+import { AddPendingPage } from './components/AddPendingPage'
 import { CemeteryArtwork } from './components/CemeteryArtwork'
 import { LearnDomainsPage } from './components/LearnDomainsPage'
+import { ModulePendingsPage } from './components/ModulePendingsPage'
 import { ModulesPage } from './components/ModulesPage'
 import { PapersPage } from './components/PapersPage'
+import { PendingsPage } from './components/PendingsPage'
 import { PineappleHeader } from './components/PineappleHeader'
 import { PortalCard } from './components/PortalCard'
 import { TopicLibraryPage } from './components/TopicLibraryPage'
@@ -13,46 +16,72 @@ function normalizePath(pathname) {
   return cleaned || '/'
 }
 
-function parseLearnRoute(pathname) {
-  const moduleMatch = pathname.match(/^\/learn\/([^/]+)\/([^/]+)\/([^/]+)$/)
+function parseSectionRoute(pathname, base) {
+  const escaped = base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+  const moduleMatch = pathname.match(
+    new RegExp(`^/${escaped}/([^/]+)/([^/]+)/([^/]+)$`),
+  )
   if (moduleMatch) {
     return {
+      inSection: true,
       domainSlug: decodeURIComponent(moduleMatch[1]),
       paperSlug: decodeURIComponent(moduleMatch[2]),
       moduleSlug: decodeURIComponent(moduleMatch[3]),
     }
   }
 
-  const paperMatch = pathname.match(/^\/learn\/([^/]+)\/([^/]+)$/)
+  const paperMatch = pathname.match(new RegExp(`^/${escaped}/([^/]+)/([^/]+)$`))
   if (paperMatch) {
     return {
+      inSection: true,
       domainSlug: decodeURIComponent(paperMatch[1]),
       paperSlug: decodeURIComponent(paperMatch[2]),
       moduleSlug: null,
     }
   }
 
-  const domainMatch = pathname.match(/^\/learn\/([^/]+)$/)
+  const domainMatch = pathname.match(new RegExp(`^/${escaped}/([^/]+)$`))
   if (domainMatch) {
     return {
+      inSection: true,
       domainSlug: decodeURIComponent(domainMatch[1]),
       paperSlug: null,
       moduleSlug: null,
     }
   }
 
-  return { domainSlug: null, paperSlug: null, moduleSlug: null }
+  if (pathname === `/${base}`) {
+    return {
+      inSection: true,
+      domainSlug: null,
+      paperSlug: null,
+      moduleSlug: null,
+    }
+  }
+
+  return {
+    inSection: false,
+    domainSlug: null,
+    paperSlug: null,
+    moduleSlug: null,
+  }
 }
 
 function App() {
-  const [pathname, setPathname] = useState(() =>
-    normalizePath(window.location.pathname),
-  )
+  const [locationState, setLocationState] = useState(() => ({
+    pathname: normalizePath(window.location.pathname),
+    search: window.location.search,
+  }))
   const [statusMessage, setStatusMessage] = useState('')
+  const { pathname, search } = locationState
 
   useEffect(() => {
     const handlePopState = () => {
-      setPathname(normalizePath(window.location.pathname))
+      setLocationState({
+        pathname: normalizePath(window.location.pathname),
+        search: window.location.search,
+      })
       setStatusMessage('')
     }
 
@@ -67,21 +96,47 @@ function App() {
   }, [statusMessage])
 
   const navigate = (to) => {
-    const target = normalizePath(to)
-    if (target === pathname) return
-    window.history.pushState({}, '', target)
-    setPathname(target)
+    const url = new URL(to, window.location.origin)
+    const targetPathname = normalizePath(url.pathname)
+    const targetSearch = url.search
+    if (targetPathname === pathname && targetSearch === search) return
+    window.history.pushState({}, '', `${targetPathname}${targetSearch}`)
+    setLocationState({ pathname: targetPathname, search: targetSearch })
     setStatusMessage('')
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    if (!targetSearch) {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
   }
 
-  const isLearnPage = pathname === '/learn'
-  const { domainSlug, paperSlug, moduleSlug } = parseLearnRoute(pathname)
-  const isInnerPage = isLearnPage || Boolean(domainSlug)
+  const focusedTopicId = new URLSearchParams(search).get('topic') || ''
+
+  const isPendingsHub = pathname === '/pendings'
+  const seePendingsRoute = parseSectionRoute(pathname, 'pendings/see')
+  const addPendingsRoute = parseSectionRoute(pathname, 'pendings/add')
+  const learnRoute = parseSectionRoute(pathname, 'learn')
+
+  const activePendingsFlow = seePendingsRoute.inSection
+    ? {
+        base: '/pendings/see',
+        route: seePendingsRoute,
+        labelPrefix: 'Pendings',
+        domainHeaderLabel: 'Pendings · Choose a domain',
+      }
+    : addPendingsRoute.inSection
+      ? {
+          base: '/pendings/add',
+          route: addPendingsRoute,
+          labelPrefix: 'Add Pendings',
+          domainHeaderLabel: 'Add Pendings · Choose a domain',
+        }
+      : null
+
+  const isInnerPage =
+    isPendingsHub || Boolean(activePendingsFlow) || learnRoute.inSection
 
   return (
     <div
-      className="relative flex min-h-screen flex-col px-4 pb-6 sm:px-6 sm:pb-8 lg:px-10"
+      className="relative flex min-h-screen flex-col overflow-x-clip px-3.5 pb-6 sm:px-6 sm:pb-8 lg:px-10"
       style={{
         backgroundImage:
           'radial-gradient(rgba(22, 21, 19, 0.11) 1.25px, transparent 1.25px)',
@@ -91,31 +146,130 @@ function App() {
       {/* Element 1: Centered Pineapple Heading */}
       <PineappleHeader onHomeClick={isInnerPage ? () => navigate('/') : undefined} />
 
-      {domainSlug && paperSlug && moduleSlug ? (
-        <TopicLibraryPage
-          domainSlug={domainSlug}
-          paperSlug={paperSlug}
-          moduleSlug={moduleSlug}
-          onBack={() => navigate(`/learn/${domainSlug}/${paperSlug}`)}
+      {activePendingsFlow ? (
+        activePendingsFlow.route.domainSlug &&
+        activePendingsFlow.route.paperSlug &&
+        activePendingsFlow.route.moduleSlug ? (
+          activePendingsFlow.base === '/pendings/add' ? (
+            <AddPendingPage
+              domainSlug={activePendingsFlow.route.domainSlug}
+              paperSlug={activePendingsFlow.route.paperSlug}
+              moduleSlug={activePendingsFlow.route.moduleSlug}
+              onBack={() =>
+                navigate(
+                  `${activePendingsFlow.base}/${activePendingsFlow.route.domainSlug}/${activePendingsFlow.route.paperSlug}`,
+                )
+              }
+              onViewPendings={() =>
+                navigate(
+                  `/pendings/see/${activePendingsFlow.route.domainSlug}/${activePendingsFlow.route.paperSlug}/${activePendingsFlow.route.moduleSlug}`,
+                )
+              }
+              onSubmitted={({ mod, reviewDate }) =>
+                setStatusMessage(
+                  `Buried 1 pending in ${mod.name} (${reviewDate})!`,
+                )
+              }
+            />
+          ) : (
+            <ModulePendingsPage
+              domainSlug={activePendingsFlow.route.domainSlug}
+              paperSlug={activePendingsFlow.route.paperSlug}
+              moduleSlug={activePendingsFlow.route.moduleSlug}
+              onBack={() =>
+                navigate(
+                  `${activePendingsFlow.base}/${activePendingsFlow.route.domainSlug}/${activePendingsFlow.route.paperSlug}`,
+                )
+              }
+              onAddPending={() =>
+                navigate(
+                  `/pendings/add/${activePendingsFlow.route.domainSlug}/${activePendingsFlow.route.paperSlug}/${activePendingsFlow.route.moduleSlug}`,
+                )
+              }
+              onOpenLearnTopic={(match) =>
+                navigate(
+                  `/learn/${match.domainSlug}/${match.paperSlug}/${match.moduleSlug}?topic=${encodeURIComponent(match.topicId)}`,
+                )
+              }
+            />
+          )
+        ) : activePendingsFlow.route.domainSlug &&
+          activePendingsFlow.route.paperSlug ? (
+          <ModulesPage
+            domainSlug={activePendingsFlow.route.domainSlug}
+            paperSlug={activePendingsFlow.route.paperSlug}
+            sectionLabel={`${activePendingsFlow.labelPrefix} · Modules`}
+            modulesKey="pendingModules"
+            onBack={() =>
+              navigate(
+                `${activePendingsFlow.base}/${activePendingsFlow.route.domainSlug}`,
+              )
+            }
+            onSelectModule={(_paper, mod) =>
+              navigate(
+                `${activePendingsFlow.base}/${activePendingsFlow.route.domainSlug}/${activePendingsFlow.route.paperSlug}/${mod.slug}`,
+              )
+            }
+          />
+        ) : activePendingsFlow.route.domainSlug ? (
+          <PapersPage
+            domainSlug={activePendingsFlow.route.domainSlug}
+            sectionLabel={`${activePendingsFlow.labelPrefix} · Papers`}
+            modulesKey="pendingModules"
+            onBack={() => navigate(activePendingsFlow.base)}
+            onSelectPaper={(paper) =>
+              navigate(
+                `${activePendingsFlow.base}/${activePendingsFlow.route.domainSlug}/${paper.slug}`,
+              )
+            }
+          />
+        ) : (
+          <LearnDomainsPage
+            headerLabel={activePendingsFlow.domainHeaderLabel}
+            onBack={() => navigate('/pendings')}
+            onSelectDomain={(domain) =>
+              navigate(`${activePendingsFlow.base}/${domain.slug}`)
+            }
+          />
+        )
+      ) : isPendingsHub ? (
+        <PendingsPage
+          onBack={() => navigate('/')}
+          onExplorePendings={() => navigate('/pendings/see')}
+          onAddPending={() => navigate('/pendings/add')}
         />
-      ) : domainSlug && paperSlug ? (
-        <ModulesPage
-          domainSlug={domainSlug}
-          paperSlug={paperSlug}
-          onBack={() => navigate(`/learn/${domainSlug}`)}
-          onSelectModule={(_paper, mod) =>
-            navigate(`/learn/${domainSlug}/${paperSlug}/${mod.slug}`)
+      ) : learnRoute.domainSlug &&
+        learnRoute.paperSlug &&
+        learnRoute.moduleSlug ? (
+        <TopicLibraryPage
+          domainSlug={learnRoute.domainSlug}
+          paperSlug={learnRoute.paperSlug}
+          moduleSlug={learnRoute.moduleSlug}
+          focusTopicId={focusedTopicId}
+          onBack={() =>
+            navigate(`/learn/${learnRoute.domainSlug}/${learnRoute.paperSlug}`)
           }
         />
-      ) : domainSlug ? (
+      ) : learnRoute.domainSlug && learnRoute.paperSlug ? (
+        <ModulesPage
+          domainSlug={learnRoute.domainSlug}
+          paperSlug={learnRoute.paperSlug}
+          onBack={() => navigate(`/learn/${learnRoute.domainSlug}`)}
+          onSelectModule={(_paper, mod) =>
+            navigate(
+              `/learn/${learnRoute.domainSlug}/${learnRoute.paperSlug}/${mod.slug}`,
+            )
+          }
+        />
+      ) : learnRoute.domainSlug ? (
         <PapersPage
-          domainSlug={domainSlug}
+          domainSlug={learnRoute.domainSlug}
           onBack={() => navigate('/learn')}
           onSelectPaper={(paper) =>
-            navigate(`/learn/${domainSlug}/${paper.slug}`)
+            navigate(`/learn/${learnRoute.domainSlug}/${paper.slug}`)
           }
         />
-      ) : isLearnPage ? (
+      ) : learnRoute.inSection ? (
         <LearnDomainsPage
           onBack={() => navigate('/')}
           onSelectDomain={(domain) => navigate(`/learn/${domain.slug}`)}
@@ -127,11 +281,7 @@ function App() {
             title="Pendings"
             caption="Where unanswered questions rest."
             artwork={<CemeteryArtwork />}
-            onClick={() =>
-              setStatusMessage(
-                'Entering the Graveyard of Unanswered Questions… (coming soon)',
-              )
-            }
+            onClick={() => navigate('/pendings')}
             containerClassName="bg-[#121629] hover:shadow-[12px_12px_0px_#6366f1]"
             artworkFrameClassName="bg-[#0b0e1a]"
             titleClassName="text-[#f8fafc]"
@@ -155,7 +305,7 @@ function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-full border-2 border-[#161513] bg-[#fef9c3] px-5 py-2.5 text-center font-[var(--font-mono)] text-xs font-bold text-[#161513] shadow-[4px_4px_0px_#161513] sm:text-sm"
+          className="fixed bottom-4 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-2xl border-2 border-[#161513] bg-[#fef9c3] px-4 py-2.5 text-center font-[var(--font-mono)] text-xs font-bold text-[#161513] shadow-[4px_4px_0px_#161513] sm:bottom-5 sm:w-auto sm:max-w-xl sm:rounded-full sm:px-5 sm:text-sm"
         >
           {statusMessage}
         </div>

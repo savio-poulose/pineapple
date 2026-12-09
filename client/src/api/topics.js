@@ -21,3 +21,33 @@ export async function fetchModuleTopics(
 
   return payload.data
 }
+
+/**
+ * Looks up a pending topic line against the Learn database, falling back to
+ * external web references (MDN, Wikipedia, Stack Overflow) if not found.
+ */
+export async function lookupPendingTopic(
+  query,
+  domainSlug = '',
+  { signal } = {},
+) {
+  const params = new URLSearchParams({ q: query })
+  if (domainSlug) {
+    params.set('domainSlug', domainSlug)
+  }
+
+  const response = await fetch(
+    `${API_BASE_URL}/api/v1/topics/lookup?${params.toString()}`,
+    { signal },
+  )
+  const payload = await response.json().catch(() => null)
+
+  if (!response.ok || !payload?.success) {
+    throw new Error(
+      payload?.message || 'Failed to look up information for this topic.',
+    )
+  }
+
+  return payload
+}
+

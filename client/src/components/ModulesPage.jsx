@@ -6,7 +6,14 @@ import { ModuleCard } from './ModuleCard'
  * Modules page for a selected paper (/learn/:slug/:paperSlug).
  * Fetches the domain from the backend API and renders the selected paper's modules.
  */
-export function ModulesPage({ domainSlug, paperSlug, onBack, onSelectModule }) {
+export function ModulesPage({
+  domainSlug,
+  paperSlug,
+  onBack,
+  onSelectModule,
+  sectionLabel = 'Modules',
+  modulesKey = 'modules',
+}) {
   const [domain, setDomain] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState('')
@@ -42,38 +49,38 @@ export function ModulesPage({ domainSlug, paperSlug, onBack, onSelectModule }) {
   }
 
   const paper = domain?.papers?.find((item) => item.slug === paperSlug) || null
-  const modules = Array.isArray(paper?.modules) ? paper.modules : []
+  const modules = Array.isArray(paper?.[modulesKey]) ? paper[modulesKey] : []
 
   return (
-    <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-5 sm:gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-full border-[2.5px] border-[#161513] bg-[#fffbeb] px-4 py-2 font-[var(--font-mono)] text-sm font-bold text-[#161513] shadow-[4px_4px_0px_#161513] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#fef08a] active:translate-y-0.5 active:shadow-[2px_2px_0px_#161513] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#161513]"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border-[2.5px] border-[#161513] bg-[#fffbeb] px-3.5 py-1.5 font-[var(--font-mono)] text-xs font-bold text-[#161513] shadow-[3px_3px_0px_#161513] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#fef08a] active:translate-y-0.5 active:shadow-[2px_2px_0px_#161513] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#161513] sm:gap-2 sm:px-4 sm:py-2 sm:text-sm sm:shadow-[4px_4px_0px_#161513]"
         >
           <span aria-hidden="true">←</span>
           Back
         </button>
 
-        <p className="font-[var(--font-mono)] text-xs font-bold uppercase tracking-wider text-[#161513]/80 sm:text-sm">
-          {domain && paper ? `${domain.name} · ${paper.name}` : 'Modules'}
+        <p className="font-[var(--font-mono)] text-[11px] font-bold uppercase tracking-wider text-[#161513]/80 sm:text-sm">
+          {domain && paper ? `${domain.name} · ${paper.name}` : sectionLabel}
         </p>
       </div>
 
-      <h2 className="text-center font-[var(--font-display)] text-3xl font-extrabold tracking-tight text-[#161513] sm:text-4xl">
+      <h2 className="text-center font-[var(--font-display)] text-2xl font-extrabold tracking-tight text-[#161513] sm:text-4xl">
         Modules
       </h2>
 
       {isLoading ? (
         <section
           aria-label="Loading modules"
-          className="flex flex-wrap items-start justify-center gap-6 py-2"
+          className="flex flex-wrap items-start justify-center gap-4 py-2 sm:gap-6"
         >
           {[1, 2].map((item) => (
             <div
               key={item}
-              className="aspect-[4/3] w-[190px] animate-pulse rounded-2xl border-[3px] border-[#161513] bg-[#fef3c7] p-2.5 shadow-[5px_5px_0px_#161513] sm:w-[210px]"
+              className="aspect-[4/3] w-[calc(50%-0.5rem)] min-w-[148px] max-w-[210px] animate-pulse rounded-2xl border-[3px] border-[#161513] bg-[#fef3c7] p-2 shadow-[4px_4px_0px_#161513] sm:w-[210px] sm:p-2.5 sm:shadow-[5px_5px_0px_#161513]"
             />
           ))}
         </section>
@@ -115,7 +122,7 @@ export function ModulesPage({ domainSlug, paperSlug, onBack, onSelectModule }) {
       ) : (
         <section
           aria-label="Paper modules"
-          className="flex flex-wrap items-start justify-center gap-6 py-2"
+          className="flex flex-wrap items-start justify-center gap-4 py-2 sm:gap-6"
         >
           {modules.map((mod, index) => (
             <ModuleCard

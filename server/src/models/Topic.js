@@ -1,6 +1,9 @@
 import mongoose from 'mongoose'
 import { SLUG_REGEX } from './Domain.js'
 
+const HTTP_URL_REGEX = /^https?:\/\/.+/i
+const YOUTUBE_ID_REGEX = /^[A-Za-z0-9_-]{11}$/
+
 const resourceSchema = new mongoose.Schema({
   title: {
     type: String,
@@ -12,6 +15,7 @@ const resourceSchema = new mongoose.Schema({
     type: String,
     required: [true, 'Resource URL is required.'],
     trim: true,
+    match: [HTTP_URL_REGEX, 'Resource URL must start with http:// or https://'],
   },
   description: {
     type: String,
@@ -31,11 +35,16 @@ const videoSchema = new mongoose.Schema({
     type: String,
     required: [true, 'Video URL is required.'],
     trim: true,
+    match: [HTTP_URL_REGEX, 'Video URL must start with http:// or https://'],
   },
   videoId: {
     type: String,
     trim: true,
     default: '',
+    validate: {
+      validator: (value) => !value || YOUTUBE_ID_REGEX.test(value),
+      message: 'Video ID must be an 11-character YouTube video ID.',
+    },
   },
 })
 
@@ -55,6 +64,10 @@ const topicItemSchema = new mongoose.Schema({
     type: String,
     trim: true,
     default: '',
+    validate: {
+      validator: (value) => !value || HTTP_URL_REGEX.test(value),
+      message: 'Topic videoUrl must start with http:// or https://',
+    },
   },
   order: {
     type: Number,

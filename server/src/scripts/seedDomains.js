@@ -28,6 +28,28 @@ const INITIAL_DOMAINS = [
             order: 2,
           },
         ],
+        pendingModules: [
+          {
+            name: 'Module 1',
+            slug: 'module-1',
+            order: 1,
+          },
+          {
+            name: 'Module 2',
+            slug: 'module-2',
+            order: 2,
+          },
+          {
+            name: 'Module 3',
+            slug: 'module-3',
+            order: 3,
+          },
+          {
+            name: 'Paper Exam',
+            slug: 'paper-exam',
+            order: 4,
+          },
+        ],
       },
       {
         name: 'Paper 2',
@@ -43,6 +65,16 @@ const INITIAL_DOMAINS = [
             name: 'Node.js & Express',
             slug: 'nodejs-and-express',
             order: 2,
+          },
+          {
+            name: 'React',
+            slug: 'react',
+            order: 3,
+          },
+          {
+            name: 'React Advanced',
+            slug: 'react-advanced',
+            order: 4,
           },
         ],
       },
@@ -62,6 +94,18 @@ const INITIAL_DOMAINS = [
   },
 ]
 
+function mergeSubdocsPreservingIds(existingList = [], incomingList = [], extraMapper) {
+  const existingBySlug = new Map(
+    existingList.map((item) => [item.slug, item]),
+  )
+
+  return incomingList.map((incoming) => {
+    const existing = existingBySlug.get(incoming.slug)
+    const merged = existing ? { ...incoming, _id: existing._id } : { ...incoming }
+    return extraMapper ? extraMapper(merged, existing) : merged
+  })
+}
+
 async function seedDomains() {
   try {
     await connectDatabase(env.mongodbUri)
@@ -77,7 +121,21 @@ async function seedDomains() {
         domain.tags = domainData.tags
         domain.color = domainData.color
         domain.isActive = domainData.isActive
-        domain.papers = domainData.papers
+        domain.papers = mergeSubdocsPreservingIds(
+          domain.papers,
+          domainData.papers,
+          (paper, existingPaper) => ({
+            ...paper,
+            modules: mergeSubdocsPreservingIds(
+              existingPaper?.modules,
+              paper.modules || [],
+            ),
+            pendingModules: mergeSubdocsPreservingIds(
+              existingPaper?.pendingModules,
+              paper.pendingModules || [],
+            ),
+          }),
+        )
       }
 
       await domain.save()

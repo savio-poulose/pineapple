@@ -11,6 +11,13 @@ export function errorHandler(err, _req, res, _next) {
     })
   }
 
+  if (err.type === 'entity.too.large') {
+    return res.status(413).json({
+      success: false,
+      message: 'Request body exceeds the maximum allowed size (32kb).',
+    })
+  }
+
   if (err.name === 'ValidationError') {
     const errors = Object.values(err.errors).map((issue) => issue.message)
     return res.status(400).json({
