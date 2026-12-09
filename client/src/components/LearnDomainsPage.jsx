@@ -26,6 +26,7 @@ export function LearnDomainsPage({
         })
         if (!controller.signal.aborted) {
           setDomains(activeDomains)
+          setErrorMessage('')
           setIsLoading(false)
         }
       } catch (error) {

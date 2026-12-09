@@ -2,8 +2,15 @@ import { useEffect, useState } from 'react'
 import { fetchDomainBySlug } from '../api/domains'
 import { createPendings } from '../api/pendings'
 
+const MAX_ITEMS_PER_BATCH = 100
+const MAX_ITEM_CHARS = 500
+
 function getTodayDateInput() {
-  return new Date().toISOString().slice(0, 10)
+  const now = new Date()
+  const year = String(now.getFullYear())
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
 }
 
 function parsePendingLines(rawText) {
@@ -45,6 +52,7 @@ export function AddPendingPage({
         })
         if (!controller.signal.aborted) {
           setDomain(data)
+          setErrorMessage('')
           setIsLoading(false)
         }
       } catch (error) {
@@ -71,10 +79,25 @@ export function AddPendingPage({
     null
 
   const parsedItems = parsePendingLines(rawPendings)
+  const overLineCountLimit = parsedItems.length > MAX_ITEMS_PER_BATCH
+  const overCharLimit = parsedItems.some((item) => item.length > MAX_ITEM_CHARS)
+  const validationNotice = overLineCountLimit
+    ? `Too many lines (${parsedItems.length}/${MAX_ITEMS_PER_BATCH}). Split into smaller batches.`
+    : overCharLimit
+      ? `One or more lines exceed ${MAX_ITEM_CHARS} characters.`
+      : ''
 
   const handleSubmit = async (event) => {
     event.preventDefault()
-    if (parsedItems.length === 0 || !domain || !paper || !mod || isSubmitting) {
+    if (
+      parsedItems.length === 0 ||
+      overLineCountLimit ||
+      overCharLimit ||
+      !domain ||
+      !paper ||
+      !mod ||
+      isSubmitting
+    ) {
       return
     }
 
@@ -264,12 +287,24 @@ export function AddPendingPage({
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-xs font-medium text-[#57534e]">
-                Paste raw review bullets—leading dashes and extra spaces are cleaned automatically.
-              </p>
+              <div className="space-y-1">
+                <p className="text-xs font-medium text-[#57534e]">
+                  Paste raw review bullets—leading dashes and extra spaces are cleaned automatically.
+                </p>
+                {validationNotice ? (
+                  <p role="alert" className="text-xs font-bold text-[#b91c1c]">
+                    {validationNotice}
+                  </p>
+                ) : null}
+              </div>
               <button
                 type="submit"
-                disabled={parsedItems.length === 0 || isSubmitting}
+                disabled={
+                  parsedItems.length === 0 ||
+                  overLineCountLimit ||
+                  overCharLimit ||
+                  isSubmitting
+                }
                 className="cursor-pointer rounded-full border-[2.5px] border-[#161513] bg-[#ffb703] px-5 py-2.5 font-[var(--font-mono)] text-xs font-extrabold uppercase tracking-wide text-[#161513] shadow-[4px_4px_0px_#161513] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#facc15] active:translate-y-0.5 active:shadow-[2px_2px_0px_#161513] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 sm:text-sm"
               >
                 {isSubmitting ? 'Burying…' : 'Bury Pendings'}

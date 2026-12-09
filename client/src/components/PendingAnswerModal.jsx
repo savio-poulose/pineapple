@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { safeHttpUrl } from '../utils/urls'
 
 /**
  * Large neo-brutalist popup displaying external explanations and references
@@ -132,36 +133,41 @@ export function PendingAnswerModal({
 
                 {sources.length > 0 ? (
                   <div className="space-y-3">
-                    {sources.map((src, index) => (
-                      <article
-                        key={`${src.provider}-${src.url}-${index}`}
-                        className="rounded-2xl border-2 border-[#161513] bg-white p-4 shadow-[3px_3px_0px_#161513] transition-transform hover:-translate-y-0.5"
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="inline-flex items-center rounded-lg border-2 border-[#161513] bg-[#d9f99d] px-2.5 py-0.5 text-xs font-black text-[#161513]">
-                            {src.provider}
-                          </span>
-                          <a
-                            href={src.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-xs font-extrabold text-[#1d4ed8] underline decoration-2 underline-offset-2 hover:text-[#1e3a8a]"
-                          >
-                            Open full article ↗
-                          </a>
-                        </div>
+                    {sources.map((src, index) => {
+                      const safeUrl = safeHttpUrl(src.url)
+                      return (
+                        <article
+                          key={`${src.provider}-${src.url}-${index}`}
+                          className="rounded-2xl border-2 border-[#161513] bg-white p-4 shadow-[3px_3px_0px_#161513] transition-transform hover:-translate-y-0.5"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="inline-flex items-center rounded-lg border-2 border-[#161513] bg-[#d9f99d] px-2.5 py-0.5 text-xs font-black text-[#161513]">
+                              {src.provider}
+                            </span>
+                            {safeUrl ? (
+                              <a
+                                href={safeUrl}
+                                target="_blank"
+                                rel="noreferrer noopener"
+                                className="text-xs font-extrabold text-[#1d4ed8] underline decoration-2 underline-offset-2 hover:text-[#1e3a8a]"
+                              >
+                                Open full article ↗
+                              </a>
+                            ) : null}
+                          </div>
 
-                        <h4 className="mt-2.5 text-base font-black text-[#161513] sm:text-lg">
-                          {src.title}
-                        </h4>
+                          <h4 className="mt-2.5 text-base font-black text-[#161513] sm:text-lg">
+                            {src.title}
+                          </h4>
 
-                        {src.snippet ? (
-                          <p className="mt-1.5 text-sm font-medium leading-relaxed text-[#3f3a34]">
-                            {src.snippet}
-                          </p>
-                        ) : null}
-                      </article>
-                    ))}
+                          {src.snippet ? (
+                            <p className="mt-1.5 text-sm font-medium leading-relaxed text-[#3f3a34]">
+                              {src.snippet}
+                            </p>
+                          ) : null}
+                        </article>
+                      )
+                    })}
                   </div>
                 ) : (
                   <div className="rounded-2xl border-2 border-dashed border-[#161513]/40 bg-[#f6f1e7] p-5 text-center">
@@ -182,18 +188,22 @@ export function PendingAnswerModal({
                     Search Further On
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2.5">
-                    {searchLinks.map((item) => (
-                      <a
-                        key={item.url}
-                        href={item.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#161513] bg-[#fffbeb] px-3 py-1.5 text-xs font-extrabold text-[#161513] shadow-[2px_2px_0px_#161513] transition-all hover:-translate-y-0.5 hover:bg-[#fef08a]"
-                      >
-                        <span>{item.label}</span>
-                        <span aria-hidden="true">↗</span>
-                      </a>
-                    ))}
+                    {searchLinks.map((item) => {
+                      const safeUrl = safeHttpUrl(item.url)
+                      if (!safeUrl) return null
+                      return (
+                        <a
+                          key={safeUrl}
+                          href={safeUrl}
+                          target="_blank"
+                          rel="noreferrer noopener"
+                          className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#161513] bg-[#fffbeb] px-3 py-1.5 text-xs font-extrabold text-[#161513] shadow-[2px_2px_0px_#161513] transition-all hover:-translate-y-0.5 hover:bg-[#fef08a]"
+                        >
+                          <span>{item.label}</span>
+                          <span aria-hidden="true">↗</span>
+                        </a>
+                      )
+                    })}
                   </div>
                 </section>
               ) : null}

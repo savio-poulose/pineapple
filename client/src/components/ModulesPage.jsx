@@ -29,6 +29,7 @@ export function ModulesPage({
         })
         if (!controller.signal.aborted) {
           setDomain(domainData)
+          setErrorMessage('')
           setIsLoading(false)
         }
       } catch (error) {

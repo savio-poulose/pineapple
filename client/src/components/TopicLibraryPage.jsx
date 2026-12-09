@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { fetchModuleTopics } from '../api/topics'
+import { isValidYouTubeId, safeHttpUrl } from '../utils/urls'
 
 /**
  * Renders inline markdown segments (`code` and **bold**) in warm Pineapple style.
  */
 function renderInlineText(text) {
+  if (typeof text !== 'string' || !text) return null
   const tokens = text.split(/(`[^`]+`|\*\*[^*]+\*\*)/g)
 
   return tokens.map((token, index) => {
@@ -35,6 +37,7 @@ function renderInlineText(text) {
  * Renders a topic answer containing paragraphs, lists, callouts, and fenced code blocks.
  */
 function TopicAnswer({ answer }) {
+  if (typeof answer !== 'string' || !answer.trim()) return null
   const blocks = answer.split(/(```[\s\S]*?```)/g).filter(Boolean)
 
   return (
@@ -138,6 +141,7 @@ export function TopicLibraryPage({
         })
         if (!controller.signal.aborted) {
           setLibrary(data)
+          setErrorMessage('')
           const initialOpen = new Set()
           if (focusTopicId && Array.isArray(data?.topics)) {
             const matchedIndex = data.topics.findIndex(
@@ -285,26 +289,33 @@ export function TopicLibraryPage({
               </p>
 
               <ul className="mt-4 space-y-2.5 pl-4 sm:pl-5">
-                {resources.map((res, index) => (
-                  <li
-                    key={res._id || index}
-                    className="list-disc text-sm font-medium text-[#161513] marker:text-[#161513] sm:text-[15px]"
-                  >
-                    <a
-                      href={res.url}
-                      target="_blank"
-                      rel="noreferrer noopener"
-                      className="break-words rounded px-0.5 font-bold underline decoration-[#161513]/50 decoration-2 underline-offset-4 transition-colors hover:bg-[#fef08a] hover:decoration-[#161513]"
+                {resources.map((res, index) => {
+                  const safeUrl = safeHttpUrl(res.url)
+                  return (
+                    <li
+                      key={res._id || index}
+                      className="list-disc text-sm font-medium text-[#161513] marker:text-[#161513] sm:text-[15px]"
                     >
-                      {res.title}
-                    </a>
-                    {res.description ? (
-                      <span className="mt-0.5 block text-xs text-[#57534e] sm:mt-0 sm:ml-2 sm:inline">
-                        — {res.description}
-                      </span>
-                    ) : null}
-                  </li>
-                ))}
+                      {safeUrl ? (
+                        <a
+                          href={safeUrl}
+                          target="_blank"
+                          rel="noreferrer noopener"
+                          className="break-words rounded px-0.5 font-bold underline decoration-[#161513]/50 decoration-2 underline-offset-4 transition-colors hover:bg-[#fef08a] hover:decoration-[#161513]"
+                        >
+                          {res.title}
+                        </a>
+                      ) : (
+                        <span className="font-bold">{res.title}</span>
+                      )}
+                      {res.description ? (
+                        <span className="mt-0.5 block text-xs text-[#57534e] sm:mt-0 sm:ml-2 sm:inline">
+                          — {res.description}
+                        </span>
+                      ) : null}
+                    </li>
+                  )
+                })}
               </ul>
             </section>
           )}
@@ -320,7 +331,11 @@ export function TopicLibraryPage({
               </h3>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
                 {videos.map((video, index) => {
-                  const isPlaying = activeVideoId === video.videoId && video.videoId
+                  const validId = isValidYouTubeId(video.videoId)
+                    ? video.videoId.trim()
+                    : ''
+                  const safeVideoUrl = safeHttpUrl(video.url)
+                  const isPlaying = Boolean(validId && activeVideoId === validId)
                   return (
                     <div
                       key={video._id || index}
@@ -329,7 +344,7 @@ export function TopicLibraryPage({
                       {isPlaying ? (
                         <div className="aspect-video w-full border-b-2 border-[#161513] bg-[#f5efe2]">
                           <iframe
-                            src={`https://www.youtube.com/embed/${video.videoId}?autoplay=1`}
+                            src={`https://www.youtube.com/embed/${validId}?autoplay=1`}
                             title={video.title}
                             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                             allowFullScreen
@@ -339,16 +354,22 @@ export function TopicLibraryPage({
                       ) : (
                         <button
                           type="button"
-                          onClick={() =>
-                            video.videoId
-                              ? setActiveVideoId(video.videoId)
-                              : window.open(video.url, '_blank', 'noopener,noreferrer')
-                          }
+                          onClick={() => {
+                            if (validId) {
+                              setActiveVideoId(validId)
+                            } else if (safeVideoUrl) {
+                              window.open(
+                                safeVideoUrl,
+                                '_blank',
+                                'noopener,noreferrer',
+                              )
+                            }
+                          }}
                           className="group relative block aspect-video w-full cursor-pointer overflow-hidden border-b-2 border-[#161513] bg-[#fef3c7]"
                         >
-                          {video.videoId ? (
+                          {validId ? (
                             <img
-                              src={`https://img.youtube.com/vi/${video.videoId}/mqdefault.jpg`}
+                              src={`https://img.youtube.com/vi/${validId}/mqdefault.jpg`}
                               alt={video.title}
                               className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                             />
@@ -364,14 +385,16 @@ export function TopicLibraryPage({
                         <span className="truncate text-sm font-bold text-[#161513]">
                           {video.title}
                         </span>
-                        <a
-                          href={video.url}
-                          target="_blank"
-                          rel="noreferrer noopener"
-                          className="shrink-0 font-[var(--font-mono)] text-xs font-bold text-[#161513] underline underline-offset-2 hover:text-[#ea580c]"
-                        >
-                          YouTube ↗
-                        </a>
+                        {safeVideoUrl ? (
+                          <a
+                            href={safeVideoUrl}
+                            target="_blank"
+                            rel="noreferrer noopener"
+                            className="shrink-0 font-[var(--font-mono)] text-xs font-bold text-[#161513] underline underline-offset-2 hover:text-[#ea580c]"
+                          >
+                            YouTube ↗
+                          </a>
+                        ) : null}
                       </div>
                     </div>
                   )
@@ -454,10 +477,10 @@ export function TopicLibraryPage({
                     {isOpen && (
                       <div className="ml-2 min-w-0 border-l-[3px] border-[#ffb703] pb-4 pl-3 pr-1 pt-1.5 sm:ml-4 sm:pl-4 sm:pr-2">
                         <TopicAnswer answer={topic.answer} />
-                        {topic.videoUrl ? (
+                        {safeHttpUrl(topic.videoUrl) ? (
                           <div className="mt-3">
                             <a
-                              href={topic.videoUrl}
+                              href={safeHttpUrl(topic.videoUrl)}
                               target="_blank"
                               rel="noreferrer noopener"
                               className="inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-full border-2 border-[#161513] bg-[#fef08a] px-3.5 py-1 font-[var(--font-mono)] text-xs font-bold text-[#161513] shadow-[2px_2px_0px_#161513] transition-transform hover:-translate-y-0.5"

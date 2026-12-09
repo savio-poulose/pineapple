@@ -55,9 +55,11 @@ export function ModulePendingsPage({
     data: null,
   })
   const lookupAbortRef = useRef(null)
+  const loadingTimerRef = useRef(null)
 
   useEffect(() => {
     return () => {
+      clearTimeout(loadingTimerRef.current)
       lookupAbortRef.current?.abort()
     }
   }, [])
@@ -102,6 +104,7 @@ export function ModulePendingsPage({
         if (!controller.signal.aborted) {
           setDomain(domainData)
           setPendings(loadedPendings)
+          setErrorMessage('')
           setIsLoading(false)
         }
       } catch (error) {
@@ -128,11 +131,23 @@ export function ModulePendingsPage({
   }
 
   const handlePendingLineClick = async (line, lineKey) => {
+    clearTimeout(loadingTimerRef.current)
     lookupAbortRef.current?.abort()
     const controller = new AbortController()
     lookupAbortRef.current = controller
 
     setActiveLineKey(lineKey)
+    loadingTimerRef.current = setTimeout(() => {
+      if (!controller.signal.aborted) {
+        setModalState({
+          isOpen: true,
+          query: line,
+          loading: true,
+          error: '',
+          data: null,
+        })
+      }
+    }, 300)
 
     try {
       const result = await lookupPendingTopic(line, domainSlug, {
@@ -140,9 +155,11 @@ export function ModulePendingsPage({
       })
 
       if (controller.signal.aborted) return
+      clearTimeout(loadingTimerRef.current)
       setActiveLineKey(null)
 
       if (result.source === 'learn' && result.match && onOpenLearnTopic) {
+        setModalState((prev) => ({ ...prev, isOpen: false }))
         onOpenLearnTopic(result.match)
         return
       }
@@ -156,6 +173,7 @@ export function ModulePendingsPage({
       })
     } catch (error) {
       if (error.name === 'AbortError' || controller.signal.aborted) return
+      clearTimeout(loadingTimerRef.current)
       setActiveLineKey(null)
       setModalState({
         isOpen: true,
@@ -168,7 +186,9 @@ export function ModulePendingsPage({
   }
 
   const handleCloseModal = () => {
+    clearTimeout(loadingTimerRef.current)
     lookupAbortRef.current?.abort()
+    setActiveLineKey(null)
     setModalState((prev) => ({ ...prev, isOpen: false }))
   }
 
