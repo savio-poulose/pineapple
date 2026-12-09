@@ -16,6 +16,14 @@ function normalizePath(pathname) {
   return cleaned || '/'
 }
 
+function safeDecodeSegment(segment) {
+  try {
+    return decodeURIComponent(segment)
+  } catch {
+    return segment
+  }
+}
+
 function parseSectionRoute(pathname, base) {
   const escaped = base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
@@ -25,9 +33,9 @@ function parseSectionRoute(pathname, base) {
   if (moduleMatch) {
     return {
       inSection: true,
-      domainSlug: decodeURIComponent(moduleMatch[1]),
-      paperSlug: decodeURIComponent(moduleMatch[2]),
-      moduleSlug: decodeURIComponent(moduleMatch[3]),
+      domainSlug: safeDecodeSegment(moduleMatch[1]),
+      paperSlug: safeDecodeSegment(moduleMatch[2]),
+      moduleSlug: safeDecodeSegment(moduleMatch[3]),
     }
   }
 
@@ -35,8 +43,8 @@ function parseSectionRoute(pathname, base) {
   if (paperMatch) {
     return {
       inSection: true,
-      domainSlug: decodeURIComponent(paperMatch[1]),
-      paperSlug: decodeURIComponent(paperMatch[2]),
+      domainSlug: safeDecodeSegment(paperMatch[1]),
+      paperSlug: safeDecodeSegment(paperMatch[2]),
       moduleSlug: null,
     }
   }
@@ -45,7 +53,7 @@ function parseSectionRoute(pathname, base) {
   if (domainMatch) {
     return {
       inSection: true,
-      domainSlug: decodeURIComponent(domainMatch[1]),
+      domainSlug: safeDecodeSegment(domainMatch[1]),
       paperSlug: null,
       moduleSlug: null,
     }
@@ -152,6 +160,7 @@ function App() {
         activePendingsFlow.route.moduleSlug ? (
           activePendingsFlow.base === '/pendings/add' ? (
             <AddPendingPage
+              key={`add-${activePendingsFlow.route.domainSlug}-${activePendingsFlow.route.paperSlug}-${activePendingsFlow.route.moduleSlug}`}
               domainSlug={activePendingsFlow.route.domainSlug}
               paperSlug={activePendingsFlow.route.paperSlug}
               moduleSlug={activePendingsFlow.route.moduleSlug}
@@ -173,6 +182,7 @@ function App() {
             />
           ) : (
             <ModulePendingsPage
+              key={`see-${activePendingsFlow.route.domainSlug}-${activePendingsFlow.route.paperSlug}-${activePendingsFlow.route.moduleSlug}`}
               domainSlug={activePendingsFlow.route.domainSlug}
               paperSlug={activePendingsFlow.route.paperSlug}
               moduleSlug={activePendingsFlow.route.moduleSlug}
@@ -196,6 +206,7 @@ function App() {
         ) : activePendingsFlow.route.domainSlug &&
           activePendingsFlow.route.paperSlug ? (
           <ModulesPage
+            key={`pendings-mods-${activePendingsFlow.route.domainSlug}-${activePendingsFlow.route.paperSlug}`}
             domainSlug={activePendingsFlow.route.domainSlug}
             paperSlug={activePendingsFlow.route.paperSlug}
             sectionLabel={`${activePendingsFlow.labelPrefix} · Modules`}
@@ -213,6 +224,7 @@ function App() {
           />
         ) : activePendingsFlow.route.domainSlug ? (
           <PapersPage
+            key={`pendings-papers-${activePendingsFlow.route.domainSlug}`}
             domainSlug={activePendingsFlow.route.domainSlug}
             sectionLabel={`${activePendingsFlow.labelPrefix} · Papers`}
             modulesKey="pendingModules"
@@ -242,6 +254,7 @@ function App() {
         learnRoute.paperSlug &&
         learnRoute.moduleSlug ? (
         <TopicLibraryPage
+          key={`topic-${learnRoute.domainSlug}-${learnRoute.paperSlug}-${learnRoute.moduleSlug}`}
           domainSlug={learnRoute.domainSlug}
           paperSlug={learnRoute.paperSlug}
           moduleSlug={learnRoute.moduleSlug}
@@ -252,6 +265,7 @@ function App() {
         />
       ) : learnRoute.domainSlug && learnRoute.paperSlug ? (
         <ModulesPage
+          key={`learn-mods-${learnRoute.domainSlug}-${learnRoute.paperSlug}`}
           domainSlug={learnRoute.domainSlug}
           paperSlug={learnRoute.paperSlug}
           onBack={() => navigate(`/learn/${learnRoute.domainSlug}`)}
@@ -263,6 +277,7 @@ function App() {
         />
       ) : learnRoute.domainSlug ? (
         <PapersPage
+          key={`learn-papers-${learnRoute.domainSlug}`}
           domainSlug={learnRoute.domainSlug}
           onBack={() => navigate('/learn')}
           onSelectPaper={(paper) =>
