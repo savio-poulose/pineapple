@@ -88,7 +88,13 @@ const INITIAL_DOMAINS = [
         name: 'Paper 4',
         slug: 'paper-4',
         order: 4,
-        modules: [],
+        modules: [
+          {
+            name: 'DSA',
+            slug: 'dsa',
+            order: 1,
+          },
+        ],
         pendingModules: createNumberedModules(13, 14),
       },
     ],

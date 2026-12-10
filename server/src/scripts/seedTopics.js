@@ -2,6 +2,7 @@ import mongoose from 'mongoose'
 import { connectDatabase } from '../config/db.js'
 import { env } from '../config/env.js'
 import { Topic } from '../models/Topic.js'
+import { dsaLibrary } from './data/dsaTopics.js'
 import { jsAdvancedLibrary } from './data/jsAdvancedTopics.js'
 import { jsLibrary } from './data/jsTopics.js'
 import { mongodbLibrary } from './data/mongodbTopics.js'
@@ -16,6 +17,7 @@ const TOPIC_LIBRARIES = [
   nodeExpressLibrary,
   reactLibrary,
   reactAdvancedLibrary,
+  dsaLibrary,
 ]
 
 async function seedTopics() {
